@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wirtualny spacer – Kościół Chrystusa Króla w Rzeszowie</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:#fff;font-family:Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}
+h1{text-align:center;font-size:27px}
+header{text-align:center;color:#ddd;margin-bottom:22px}
+.viewer{background:#242424;border-radius:12px;overflow:hidden}
+.photo{width:100%;height:min(65vh,650px);object-fit:contain;background:#080808;display:block}
+.info{padding:22px}
+.counter{text-align:center;color:#d9bd82;margin-bottom:12px}
+h2{font-size:23px}
+p{line-height:1.6;color:#ddd}
+.buttons{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+button{padding:14px 18px;border:0;border-radius:7px;background:#b99b63;color:#171717;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.3;cursor:default}
+.thumb{display:flex;gap:7px;overflow-x:auto;margin-top:18px}
+.thumb button{flex:0 0 auto;padding:9px}
+.credit{text-align:center;font-size:12px;color:#999;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Wirtualny spacer po kościele Chrystusa Króla</h1>
+<header>Rzeszów · Fotografie Krzysztofa Prucnala</header>
+<div class="viewer">
+<div class="info">
+<div class="counter" id="counter"></div>
+<img class="photo" id="photo" alt="Kościół Chrystusa Króla">
+<h2 id="heading"></h2>
+<p id="description"></p>
+<div class="buttons">
+<button id="prev">← Poprzedni</button>
+<button id="next">Następny →</button>
+</div>
+<div class="thumb" id="thumbs"></div>
+</div>
+</div>
+<p class="credit">Wirtualny spacer fotograficzny · Zdjęcia: Krzysztof Prucnal</p>
+</main>
+<script>
+const base="https://krzysztofprucnal.wordpress.com/wp-content/uploads/2026/10/";
+const stops=[
+["img_20261027_122813328.jpg","Kościół z zewnątrz","Rozpoczynamy spacer przed świątynią Chrystusa Króla."],
+["img_20261027_122837253_hdr.jpg","Główne wejście","Zbliżamy się do głównego wejścia do kościoła."],
+["img_20261027_122839774.jpg","Otoczenie świątyni","Oglądamy kolejne ujęcie fasady i otoczenia kościoła."],
+["img_20261027_122857757.jpg","Tablica pamiątkowa","Zatrzymujemy się przy tablicy pamiątkowej."],
+["img_20261027_122911423.jpg","Kaplica boczna","Przyglądamy się kaplicy i jej wyposażeniu."],
+["img_20261027_122914113.jpg","Nawa główna","Wchodzimy do wnętrza świątyni."],
+["img_20261027_122917144.jpg","Witraże","Zwracamy uwagę na światło i kolorowe przeszklenia."],
+["img_20261027_122922082.jpg","Wnętrze kościoła","Oglądamy nawę i kierujemy wzrok ku prezbiterium."],
+["img_20261027_122923501.jpg","Architektura wnętrza","Kolejne spojrzenie na wnętrze świątyni."],
+["img_20261027_122954386.jpg","Obrazy i wyposażenie","Oglądamy elementy wystroju religijnego."],
+["img_20261027_122957009.jpg","Ołtarz główny","Docieramy do centralnej części kościoła."],
+["img_20261027_123027192.jpg","Obrazy religijne","Zatrzymujemy się przy obrazach."],
+["img_20261027_123029263.jpg","Witraże i dekoracje","Oglądamy kolejne elementy wystroju."],
+["img_20261027_123035854.jpg","Kaplica i ambona","Przyglądamy się ambonie i kaplicy."],
+["img_20261027_123232483.jpg","Po co nam kościół?","Zwracamy uwagę na nagłówek gazety Niedziela."],
+["img_20261027_123240043.jpg","Prasa katolicka","Oglądamy publikacje dostępne w świątyni."],
+["img_20261027_123305362.jpg","Nikt nie rodzi się zły","Drugi interesujący nagłówek z tygodnika Niedziela."],
+["img_20261027_123242043.jpg","Zakończenie spaceru","Kończymy fotograficzną wędrówkę."]
+];
+let index=0;
+const $=id=>document.getElementById(id);
+function show(){
+ const s=stops[index];
+ $("photo").src=base+s[0];
+ $("photo").alt=s[1];
+ $("heading").textContent=s[1];
+ $("description").textContent=s[2];
+ $("counter").textContent=`Przystanek ${index+1} z ${stops.length}`;
+ $("prev").disabled=index===0;
+ $("next").textContent=index===stops.length-1?"Zacznij od początku ↻":"Następny →";
+ $("thumbs").innerHTML="";
+ stops.forEach((v,i)=>{
+  const b=document.createElement("button");
+  b.textContent=i+1;
+  b.style.background=i===index?"#fff":"#b99b63";
+  b.addEventListener("click",()=>{index=i;show()});
+  $("thumbs").appendChild(b);
+ });
+}
+$("prev").onclick=()=>{if(index>0){index--;show()}};
+$("next").onclick=()=>{index=(index+1)%stops.length;show()};
+$("photo").onerror=function(){this.alt="Zdjęcie niedostępne – przejdź do następnego przystanku";};
