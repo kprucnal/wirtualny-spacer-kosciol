@@ -4,165 +4,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wirtualny spacer – Kościół Chrystusa Króla w Rzeszowie</title>
+<title>Wirtualny spacer po kościele Chrystusa Króla w Rzeszowie</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#171717;color:#fff;font-family:Arial,sans-serif}
-main{max-width:1000px;margin:auto;padding:20px}
-h1{text-align:center;font-size:27px}
-header{text-align:center;color:#ddd;margin-bottom:22px}
-.viewer{background:#242424;border-radius:12px;overflow:hidden}
-.photo{width:100%;height:min(65vh,650px);object-fit:contain;background:#080808;display:block}
-.info{padding:22px}
-.counter{text-align:center;color:#d9bd82;margin-bottom:12px}
-h2{font-size:23px}
-p{line-height:1.6;color:#ddd}
-.buttons{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
-button{padding:14px 18px;border:0;border-radius:7px;background:#b99b63;color:#171717;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.3;cursor:default}
-.thumb{display:flex;gap:7px;overflow-x:auto;margin-top:18px}
-.thumb button{flex:0 0 auto;padding:9px}
-.credit{text-align:center;font-size:12px;color:#999;margin-top:20px}
+body{
+ margin:0;
+ background:#eee9df;
+ color:#302b24;
+ font-family:Georgia,serif;
+}
+main{
+ max-width:1000px;
+ margin:30px auto;
+ padding:20px;
+}
+header{
+ text-align:center;
+ padding:25px 10px;
+}
+h1{font-size:30px;margin:0 0 12px}
+header p{color:#746b5c;line-height:1.6}
+.viewer{
+ background:#fff;
+ border-radius:12px;
+ overflow:hidden;
+ box-shadow:0 5px 25px #0001;
+}
+.top{
+ background:#443a2d;
+ color:#fff;
+ padding:14px;
+ text-align:center;
+ font-family:Arial,sans-serif;
+}
+.photo-wrap{
+ background:#171717;
+ min-height:250px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.photo{
+ display:block;
+ width:100%;
+ height:min(65vh,650px);
+ object-fit:contain;
+}
+.info{padding:25px}
+.counter{
+ color:#98733e;
+ text-align:center;
+ font-family:Arial,sans-serif;
+ font-size:14px;
+ margin-bottom:15px;
+}
+h2{font-size:25px;color:#55432d}
+.description{
+ font-size:17px;
+ line-height:1.8;
+ color:#514a40;
+}
+.buttons{
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ margin-top:25px;
+}
+button{
+ border:0;
+ border-radius:7px;
+ padding:13px 19px;
+ background:#80623d;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+button:hover{background:#60472a}
+button:disabled{opacity:.35;cursor:not-allowed}
+.thumbs{
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ padding:15px 0 5px;
+}
+.thumbs button{
+ flex:0 0 42px;
+ padding:10px 5px;
+}
+.thumbs button.active{background:#c19a5b;color:#21190f}
+.error{
+ display:none;
+ background:#f8e6e1;
+ color:#8b2d20;
+ padding:15px;
+ margin-top:12px;
+ border-radius:6px;
+ font-family:Arial,sans-serif;
+}
+footer{
+ text-align:center;
+ color:#817767;
+ font-size:13px;
+ padding:20px;
+}
+@media(max-width:600px){
+ main{padding:10px;margin:10px auto}
+ h1{font-size:23px}
+ .info{padding:16px}
+ h2{font-size:21px}
+ .description{font-size:16px}
+ button{padding:12px 10px;font-size:13px}
+}
 </style>
 </head>
 <body>
 <main>
+
+<header>
 <h1>Wirtualny spacer po kościele Chrystusa Króla</h1>
-<header>Rzeszów · Fotografie Krzysztofa Prucnala</header>
-<div class="viewer">
+<p>Rzeszów – fotograficzna opowieść o świątyni, jej wnętrzu i otoczeniu</p>
+<p>Fotografie i opracowanie: Krzysztof Prucnal</p>
+</header>
+
+<section class="viewer">
+<div class="top" id="counter">Przystanek 1 z 18</div>
+
+<div class="photo-wrap">
+<img class="photo" id="photo" alt="Kościół Chrystusa Króla w Rzeszowie">
+</div>
+
 <div class="info">
-<div class="counter" id="counter"></div>
-<img class="photo" id="photo" alt="Kościół Chrystusa Króla">
 <h2 id="heading"></h2>
-<p id="description"></p>
+<p class="description" id="description"></p>
+
+<div id="error" class="error">
+Nie udało się wczytać tej fotografii. Spróbuj ponownie lub przejdź do następnego przystanku.
+</div>
+
 <div class="buttons">
-<button id="prev">← Poprzedni</button>
-<button id="next">Następny →</button>
+<button id="prev" type="button">← Poprzedni</button>
+<button id="next" type="button">Następny →</button>
 </div>
-<div class="thumb" id="thumbs"></div>
+
+<div class="thumbs" id="thumbs"></div>
 </div>
-</div>
-<p class="credit">Wirtualny spacer fotograficzny · Zdjęcia: Krzysztof Prucnal</p>
+</section>
+
+<footer>
+Wirtualny spacer fotograficzny · Krzysztof Prucnal
+</footer>
+
 </main>
+
 <script>
-const base="https://krzysztofprucnal.wordpress.com/wp-content/uploads/2026/10/";
+(function(){
 
 const stops=[
-[
-"img_20261027_122813328.jpg",
-"1. Kościół Chrystusa Króla – widok zewnętrzny",
-"1. Kościół Chrystusa Króla – widok zewnętrzny",
-"Kościół Chrystusa Króla jest jednym z miejsc kultu religijnego na mapie Rzeszowa. Już z zewnątrz zwraca uwagę swoją architekturą i charakterem sakralnym. Jego wezwanie nawiązuje do idei królewskiej godności Chrystusa, obecnej w tradycji Kościoła katolickiego. Rozpoczynamy zwiedzanie od spojrzenia na całą bryłę świątyni."
-],
-[
-"img_20261027_122837253_hdr.jpg",
-"2. Główne wejście do świątyni",
-"Wejście do kościoła stanowi symboliczną granicę pomiędzy codziennym światem a przestrzenią przeznaczoną do modlitwy i refleksji. W architekturze sakralnej drzwi wejściowe mają znaczenie nie tylko praktyczne, ale również symboliczne. To właśnie tędy wierni wchodzą do miejsca wspólnotowej modlitwy."
-],
-[
-"img_20261027_122839774.jpg",
-"3. Otoczenie kościoła",
-"Otoczenie świątyni jest ważną częścią jej przestrzeni. Kościół funkcjonuje nie tylko jako budowla, lecz także jako miejsce spotkań lokalnej wspólnoty. Warto zwrócić uwagę na relację pomiędzy architekturą świątyni a jej najbliższym otoczeniem."
-],
-[
-"img_20261027_122857757.jpg",
-"4. Tablica pamiątkowa",
-"Tablice umieszczane w kościołach przypominają o wydarzeniach, osobach i wartościach ważnych dla wspólnoty. Stanowią rodzaj zapisu pamięci, który pozwala kolejnym pokoleniom zachować wiedzę o przeszłości. Warto zatrzymać się przy takich elementach wystroju i odczytać ich przesłanie."
-],
-[
-"img_20261027_122911423.jpg",
-"5. Kaplica boczna",
-"Kaplice boczne od wieków stanowią charakterystyczny element architektury kościołów katolickich. Są miejscem indywidualnej modlitwy, skupienia oraz szczególnego kultu świętych i Matki Bożej. Ich wyposażenie często obejmuje obrazy, figury i elementy dekoracyjne o znaczeniu religijnym."
-],
-[
-"img_20261027_122914113.jpg",
-"6. Nawa główna",
-"Nawa główna jest centralną przestrzenią przeznaczoną dla wiernych uczestniczących w liturgii. Jej układ architektoniczny prowadzi wzrok w kierunku prezbiterium i ołtarza. W tradycji budownictwa sakralnego taki układ podkreśla wspólnotowy charakter celebracji religijnych."
-],
-[
-"img_20261027_122917144.jpg",
-"7. Światło i witraże",
-"Witraże od stuleci należą do najbardziej charakterystycznych elementów wystroju świątyń. Kolorowe szkło przepuszcza światło, tworząc we wnętrzu szczególną atmosferę. W architekturze chrześcijańskiej światło ma również wymiar symboliczny – często jest kojarzone z obecnością Boga i duchowym poznaniem."
-],
-[
-"img_20261027_122922082.jpg",
-"8. Wnętrze kościoła",
-"Wnętrze świątyni stanowi harmonijne połączenie architektury i wyposażenia służącego liturgii. Ławki, ołtarze, obrazy oraz elementy dekoracyjne tworzą przestrzeń, w której odbywają się nabożeństwa i uroczystości religijne. Warto przyjrzeć się całościowemu układowi wnętrza."
-],
-[
-"img_20261027_122923501.jpg",
-"9. Architektura i przestrzeń sakralna",
-"Architektura kościelna od zawsze łączyła funkcjonalność z przekazem religijnym. Poszczególne elementy budowli mają swoje miejsce i znaczenie w organizacji przestrzeni liturgicznej. Warto zwrócić uwagę na proporcje, układ wnętrza oraz sposób, w jaki poszczególne części świątyni tworzą jedną całość."
-],
-[
-"img_20261027_122954386.jpg",
-"10. Obrazy i wyposażenie świątyni",
-"Sztuka sakralna odgrywała ważną rolę w przekazywaniu treści religijnych. Obrazy, rzeźby i dekoracje pomagały wiernym poznawać postacie świętych oraz wydarzenia biblijne. Wyposażenie kościoła jest więc nie tylko ozdobą, ale również częścią tradycji i religijnego dziedzictwa."
-],
-[
-"img_20261027_122957009.jpg",
-"11. Ołtarz główny",
-"Ołtarz główny zajmuje szczególne miejsce w każdej świątyni katolickiej. To przy nim sprawowana jest Eucharystia, stanowiąca centrum życia liturgicznego Kościoła. Jego usytuowanie w prezbiterium podkreśla znaczenie tego miejsca w całej kompozycji wnętrza."
-],
-[
-"img_20261027_123027192.jpg",
-"12. Obrazy o tematyce religijnej",
-"Przedstawienia religijne obecne w kościołach są częścią wielowiekowej tradycji sztuki chrześcijańskiej. Ich zadaniem było nie tylko zdobienie wnętrz, ale także przybliżanie wiernym historii biblijnych i postaci ważnych dla wiary. Każdy obraz może stać się punktem wyjścia do osobistej refleksji."
-],
-[
-"img_20261027_123029263.jpg",
-"13. Witraże i dekoracje",
-"Elementy dekoracyjne świątyni tworzą jej indywidualny charakter. Witraże, obrazy i detale architektoniczne współtworzą przestrzeń, w której sztuka spotyka się z religią. Warto spojrzeć na nie jako na świadectwo tradycji ozdabiania miejsc przeznaczonych do kultu."
-],
-[
-"img_20261027_123035854.jpg",
-"14. Kaplica i ambona",
-"Ambona jest elementem wyposażenia kościoła związanym z głoszeniem słowa Bożego. Dawniej jej znaczenie było szczególnie widoczne, ponieważ stanowiła wyraźnie wyodrębnione miejsce, z którego przemawiał kapłan. Obok niej znajdują się również inne elementy wyposażenia służące modlitwie i nabożeństwom."
-],
-[
-"img_20261027_123232483.jpg",
-"15. Po co nam kościół?",
-"To pytanie, które pojawia się w nagłówku katolickiego tygodnika Niedziela, skłania do zastanowienia nad rolą świątyni we współczesnym świecie. Kościół jest nie tylko budynkiem, lecz także miejscem wspólnoty, modlitwy, tradycji i przekazywania wartości religijnych. Warto zastanowić się, jakie znaczenie ma dziś dla człowieka."
-],
-[
-"img_20261027_123240043.jpg",
-"16. Prasa katolicka",
-"Prasa katolicka przez wiele lat odgrywała ważną rolę w przekazywaniu informacji z życia Kościoła oraz podejmowaniu tematów społecznych i religijnych. Publikacje takie jak Niedziela podejmują zagadnienia wiary, kultury, historii i codziennego życia wspólnot chrześcijańskich."
-],
-[
-"img_20261027_123305362.jpg",
-"17. Nikt nie rodzi się zły",
-"Ten wymowny nagłówek tygodnika Niedziela skłania do refleksji nad naturą człowieka, wychowaniem i odpowiedzialnością za własne czyny. Wartości chrześcijańskie podkreślają znaczenie dobra, miłości bliźniego, przebaczenia i możliwości przemiany człowieka. To temat aktualny również we współczesnym świecie."
-],
-[
-"img_20261027_123242043.jpg",
-"18. Zakończenie wirtualnego spaceru",
-"Nasza wędrówka po kościele Chrystusa Króla dobiega końca. Od zewnętrznej architektury, przez wnętrze świątyni i jej wyposażenie, aż po prasę katolicką mogliśmy przyjrzeć się różnym wymiarom życia religijnego. Mam nadzieję, że ten spacer pozwolił lepiej poznać to miejsce i zachęcił do osobistego odwiedzenia świątyni."
+{
+image:"img_20261027_122813328.jpg",
+title:"1. Kościół Chrystusa Króla – widok zewnętrzny",
+description:"Naszą wędrówkę rozpoczynamy przed kościołem Chrystusa Króla w Rzeszowie. Świątynia zwraca uwagę swoją bryłą i charakterystyczną fasadą. Nad głównym wejściem znajduje się napis „Króluj nam Chryste”, który nawiązuje do wezwania kościoła i tradycji kultu Chrystusa Króla."
+},
+{
+image:"img_20261027_122837253_hdr.jpg",
+title:"2. Główne wejście do świątyni",
+description:"Zbliżamy się do głównego wejścia. Warto zwrócić uwagę na umieszczone przy fasadzie elementy dekoracyjne oraz figurę świętego. Wejście stanowi symboliczną granicę pomiędzy codziennym życiem a przestrzenią przeznaczoną do modlitwy i refleksji."
+},
+{
+image:"img_20261027_122839774.jpg",
+title:"3. Fasada i otoczenie kościoła",
+description:"Z tej perspektywy możemy dokładniej przyjrzeć się architekturze wejścia oraz elementom znajdującym się po drugiej stronie fasady. Widoczne figury i religijne symbole przypominają o sakralnym charakterze tego miejsca."
+},
+{
+image:"img_20261027_122857757.jpg",
+title:"4. Tablica upamiętniająca",
+description:"We wnętrzu zwraca uwagę tablica poświęcona pamięci ofiar katastrofy smoleńskiej oraz prezydentowi Lechowi Kaczyńskiemu. Takie miejsca pamięci przypominają, że świątynie bywają również przestrzenią upamiętniania ważnych wydarzeń i osób z historii Polski."
+},
+{
+image:"img_20261027_122911423.jpg",
+title:"5. Kaplica boczna i witraże",
+description:"W jednej z bocznych części kościoła znajduje się przestrzeń sprzyjająca indywidualnej modlitwie. Uwagę przyciągają kolorowe witraże, których światło nadaje wnętrzu szczególny charakter. W tradycji chrześcijańskiej witraże pełnią zarówno funkcję dekoracyjną, jak i symboliczną."
+},
+{
+image:"img_20261027_122914113.jpg",
+title:"6. Pierwsze spojrzenie na wnętrze",
+description:"Po wejściu do świątyni otwiera się przed nami widok na nawę główną i prezbiterium. Drewniane ławki, kamienna posadzka oraz wysokie sklepienie tworzą przestrzeń przeznaczoną do wspólnej modlitwy i celebracji liturgii."
+},
+{
+image:"img_20261027_122917144.jpg",
+title:"7. Kaplica i światło witraży",
+description:"Kolejny fragment wnętrza pozwala dostrzec bogactwo detali. Kolorowe przeszklenia, figury oraz obrazy są częścią tradycji sztuki sakralnej. Witraże od wieków wykorzystywano w kościołach, aby światło stawało się elementem budującym atmosferę skupienia."
+},
+{
+image:"img_20261027_122922082.jpg",
+title:"8. Nawa główna i prezbiterium",
+description:"Spoglądamy w kierunku prezbiterium, które zajmuje szczególne miejsce w układzie świątyni. Nawa główna prowadzi wzrok ku ołtarzowi. Taki układ jest charakterystyczny dla wielu kościołów katolickich i podkreśla centralne znaczenie Eucharystii."
+},
+{
+image:"img_20261027_122923501.jpg",
+title:"9. Architektura wnętrza",
+description:"Z tej perspektywy dobrze widoczna jest kompozycja wnętrza, jego symetria oraz sposób rozmieszczenia poszczególnych elementów wyposażenia. Architektura sakralna łączy funkcję użytkową z przekazem religijnym, tworząc przestrzeń wspólnoty i modlitwy."
+},
+{
+image:"img_20261027_122954386.jpg",
+title:"10. Obrazy i wyposażenie świątyni",
+description:"Na ścianach znajdują się obrazy i przedstawienia religijne. Sztuka sakralna przez stulecia pomagała wiernym poznawać postacie świętych i wydarzenia biblijne. Obrazy oraz figury są ważną częścią tradycji dekorowania kościołów."
+},
+{
+image:"img_20261027_122957009.jpg",
+title:"11. Ołtarz główny",
+description:"Docieramy do prezbiterium i ołtarza głównego. To najważniejsze miejsce liturgiczne w kościele katolickim, przy którym sprawowana jest Eucharystia. Warto zwrócić uwagę na jego położenie, otaczające go elementy wyposażenia oraz kompozycję całej przestrzeni."
+},
+{
+image:"img_20261027_123027192.jpg",
+title:"12. Obrazy religijne",
+description:"Przyglądamy się obrazom przedstawiającym postacie i sceny związane z tradycją chrześcijańską. Takie dzieła pełnią funkcję nie tylko dekoracyjną, lecz także edukacyjną i duchową. Przez wieki sztuka pomagała przekazywać treści religijne kolejnym pokoleniom."
+},
+{
+image:"img_20261027_123029263.jpg",
+title:"13. Witraże i malarstwo sakralne",
+description:"Kolorowe witraże zestawione z obrazami tworzą interesującą kompozycję. Światło wpadające przez barwne szkło zmienia wygląd wnętrza w zależności od pory dnia. To jeden z powodów, dla których witraże zajmują tak ważne miejsce w historii architektury kościelnej."
+},
+{
+image:"img_20261027_123035854.jpg",
+title:"14. Kaplica Matki Bożej i ambona",
+description:"Na fotografii widzimy wizerunek Matki Bożej oraz ambonę. Ambona jest miejscem związanym z głoszeniem słowa Bożego i odczytywaniem tekstów liturgicznych. Jej obecność przypomina o znaczeniu Pisma Świętego w życiu wspólnoty wiernych."
+},
+{
+image:"img_20261027_123232483.jpg",
+title:"15. „Po co nam kościół?”",
+description:"Wśród publikacji dostępnych w świątyni znajduje się tygodnik Niedziela z wymownym nagłówkiem „Po co nam kościół?”. Pytanie to zachęca do refleksji nad znaczeniem świątyni jako miejsca modlitwy, spotkania i budowania wspólnoty ludzi wierzących."
+},
+{
+image:"img_20261027_123240043.jpg",
+title:"16. Prasa katolicka",
+description:"Prasa katolicka jest jednym ze sposobów przekazywania informacji o życiu Kościoła, kulturze i zagadnieniach społecznych. Na zdjęciu widzimy publikacje udostępnione odwiedzającym. To interesujący przykład obecności słowa drukowanego w przestrzeni parafialnej."
+},
+{
+image:"img_20261027_123305362.jpg",
+title:"17. „Nikt nie rodzi się zły”",
+description:"Kolejny nagłówek tygodnika Niedziela brzmi „Nikt nie rodzi się zły”. To temat skłaniający do zastanowienia nad ludzką naturą, wychowaniem, odpowiedzialnością i możliwością przemiany. Każdy czytelnik może samodzielnie podjąć tę refleksję."
+},
+{
+image:"img_20261027_123242043.jpg",
+title:"18. Zakończenie spaceru",
+description:"Nasza fotograficzna wędrówka po kościele Chrystusa Króla dobiega końca. Przyjrzeliśmy się fasadzie, wnętrzu, elementom wyposażenia oraz publikacjom religijnym. Mam nadzieję, że spacer pozwolił lepiej poznać tę świątynię i zachęcił do jej osobistego odwiedzenia."
+}
 ];
+
+const base="https://krzysztofprucnal.wordpress.com/wp-content/uploads/2026/10/";
 let index=0;
-const $=id=>document.getElementById(id);
+
+const photo=document.getElementById("photo");
+const heading=document.getElementById("heading");
+const description=document.getElementById("description");
+const counter=document.getElementById("counter");
+const prev=document.getElementById("prev");
+const next=document.getElementById("next");
+const thumbs=document.getElementById("thumbs");
+const error=document.getElementById("error");
+
 function show(){
- const s=stops[index];
- $("photo").src=base+s[0];
- $("photo").alt=s[1];
- $("heading").textContent=s[1];
- $("description").textContent=s[2];
- $("counter").textContent=`Przystanek ${index+1} z ${stops.length}`;
- $("prev").disabled=index===0;
- $("next").textContent=index===stops.length-1?"Zacznij od początku ↻":"Następny →";
- $("thumbs").innerHTML="";
- stops.forEach((v,i)=>{
-  const b=document.createElement("button");
-  b.textContent=i+1;
-  b.style.background=i===index?"#fff":"#b99b63";
-  b.addEventListener("click",()=>{index=i;show()});
-  $("thumbs").appendChild(b);
+ const stop=stops[index];
+
+ error.style.display="none";
+ photo.style.display="block";
+ photo.src=base+stop.image;
+ photo.alt=stop.title;
+ heading.textContent=stop.title;
+ description.textContent=stop.description;
+
+ counter.textContent="Przystanek "+(index+1)+" z "+stops.length;
+
+ prev.disabled=index===0;
+ next.textContent=index===stops.length-1
+  ?"Zacznij od początku ↻"
+  :"Następny →";
+
+ thumbs.innerHTML="";
+
+ stops.forEach(function(item,i){
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=String(i+1);
+  button.className=i===index?"active":"";
+  button.setAttribute("aria-label","Przystanek "+(i+1));
+  button.addEventListener("click",function(){
+   index=i;
+   show();
+  });
+  thumbs.appendChild(button);
  });
 }
-$("prev").onclick=()=>{if(index>0){index--;show()}};
-$("next").onclick=()=>{index=(index+1)%stops.length;show()};
-$("photo").onerror=function(){this.alt="Zdjęcie niedostępne – przejdź do następnego przystanku";};
+
+photo.addEventListener("error",function(){
+ error.style.display="block";
+});
+
+prev.addEventListener("click",function(){
+ if(index>0){
+  index--;
+  show();
+ }
+});
+
+next.addEventListener("click",function(){
+ if(index===stops.length-1){
+  index=0;
+ }else{
+  index++;
+ }
+ show();
+});
+
+document.addEventListener("keydown",function(event){
+ if(event.key==="ArrowRight"){
+  index=(index+1)%stops.length;
+  show();
+ }
+ if(event.key==="ArrowLeft" && index>0){
+  index--;
+  show();
+ }
+});
+
 show();
+
+})();
 </script>
 </body>
 </html>
+
